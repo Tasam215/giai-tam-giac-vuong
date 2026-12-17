@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài giảng số: Mô hình hóa Toán học – Giải tam giác vuông (Toán 9)</title>
+  <style>
+    :root {
+      --bg: #fdf8fb;
+      --card: #ffffff;
+      --ink: #222638;
+      --muted: #5a607a;
+      --pink: #f48fb1;
+      --pink-dark: #d81b60;
+      --pink-soft: #fce4ec;
+      --blue: #4f86f7;
+      --blue-soft: #e8f0fe;
+      --orange: #fb8c00;
+      --orange-soft: #fff3e0;
+      --green: #2e7d32;
+      --green-soft: #e8f5e9;
+      --red: #c62828;
+      --red-soft: #ffebee;
+      --border: #e5e7f0;
+      --shadow: 0 8px 28px rgba(34, 38, 56, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      background: linear-gradient(180deg, #fff5fa 0%, #f4f8ff 100%);
+      color: var(--ink);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Header & Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .progress-bar {
+      width: 130px;
+      height: 8px;
+      background: #e9ecf5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink), var(--blue));
+      transition: width 0.3s ease;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1040px;
+      margin: 24px auto 40px;
+      padding: 0 16px;
+    }
+
+    /* Slide Nav Pills */
+    .slide-nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .slide-pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .slide-pill:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .slide-pill.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      box-shadow: 0 4px 12px rgba(79, 134, 247, 0.28);
+    }
+
+    /* Slides */
+    .slide {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.25s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .tag-pink { background: var(--pink-soft); color: var(--pink-dark); }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); }
+    .tag-orange { background: var(--orange-soft); color: var(--orange); }
+    .tag-green { background: var(--green-soft); color: var(--green); }
+
+    h1 { font-size: clamp(24px, 3.6vw, 34px); margin: 6px 0 12px; line-height: 1.25; }
+    h2 { font-size: clamp(20px, 2.8vw, 26px); margin: 4px 0 12px; }
+    h3 { font-size: 17px; margin: 12px 0 8px; }
+    p { margin: 8px 0; color: var(--ink); }
+    .muted { color: var(--muted); }
+
+    /* Hero Slide */
+    .hero-box {
+      background: linear-gradient(135deg, #fff0f6 0%, #eef4ff 100%);
+      border: 2px solid #f8d2e2;
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+    }
+    .hero-meta {
+      display: inline-flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    /* Grids & Cards */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 16px; }
+    .card-soft {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      background: #fafbff;
+    }
+    .card-blue { background: var(--blue-soft); border-color: #c6dafc; }
+    .card-orange { background: var(--orange-soft); border-color: #ffe0b2; }
+    .card-pink { background: var(--pink-soft); border-color: #f8bbd0; }
+    .card-green { background: var(--green-soft); border-color: #c8e6c9; }
+
+    /* Interactive Quiz Options */
+    .option-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .option-card:hover { border-color: var(--blue); transform: translateY(-2px); }
+    .option-card.selected { border-color: var(--blue); background: var(--blue-soft); }
+    .option-card.correct { border-color: var(--green); background: var(--green-soft); }
+    .option-card.wrong { border-color: var(--red); background: var(--red-soft); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #3b71e3; }
+    .btn-pink { background: var(--pink-dark); color: #fff; }
+    .btn-pink:hover { background: #b8144e; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f4f6fb; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--green-soft); color: #1b5e20; border: 1px solid #a5d6a7; }
+    .feedback.err { background: var(--red-soft); color: #b71c1c; border: 1px solid #ef9a9a; }
+
+    /* Inputs */
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    input[type="number"], input[type="text"], textarea, select {
+      border: 1px solid #cfd5e6;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--blue); }
+
+    /* Timer */
+    .timer-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #fff5f8;
+      border: 2px solid #f8bbd0;
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-top: 16px;
+    }
+    .timer-display {
+      font-size: 36px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--pink-dark);
+      letter-spacing: 1px;
+    }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f0f4ff;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Footer Controls */
+    .slide-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    svg { max-width: 100%; height: auto; }
+    .score-pill {
+      background: #eef4ff;
+      color: var(--blue);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-badge">TOÁN 9</span>
+      <span class="brand-title">Mô hình hóa Toán học: Giải tam giác vuông</span>
+    </div>
+    <div class="progress-wrap">
+      <span id="scoreDisplay" class="score-pill">Điểm tương tác: 0/3</span>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="slideCounter">1 / 8</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="slide-nav" id="slideNav"></div>
+
+  <!-- SLIDE 1: TRANG BÌA -->
+  <section class="slide active" data-title="1. Mở đầu">
+    <div class="hero-box">
+      <span class="tag tag-pink">CHUYÊN ĐỀ TOÁN 9 • BÀI GIẢNG SỐ TƯƠNG TÁC</span>
+      <h1>Mô hình hóa Toán học:<br>Rèn luyện năng lực giải quyết vấn đề thực tiễn qua chủ đề Giải tam giác vuông</h1>
+      <p class="muted" style="max-width: 680px; margin: 12px auto;">
+        Bài giảng được thiết kế theo hướng học liệu số mở, tích hợp câu hỏi trắc nghiệm, bài toán tự luận thực tế tự chấm điểm, đồng hồ hoạt động trạm và phiếu nhiệm vụ dự án ngoài sân trường.
+      </p>
+      <div class="hero-meta">
+        <span>👩‍🏫 Giáo viên: Vũ Anh Thư</span>
+        <span>🏫 Địa bàn thực tế: Phường An Biên</span>
+        <span>💻 Học liệu số truy cập mở (HTML5)</span>
+      </div>
+      <div style="margin-top: 22px;">
+        <button class="btn btn-pink" onclick="goToSlide(1)">Bắt đầu khám phá →</button>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-top: 20px;">
+      <div class="card-soft">
+        <h3>🎯 Khởi động</h3>
+        <p class="muted">Bí ẩn bản vẽ máng trượt nước – câu hỏi trắc nghiệm tương tác tìm mảnh ghép sai.</p>
+      </div>
+      <div class="card-soft">
+        <h3>🧭 Trạm toán học</h3>
+        <p class="muted">4 nhóm chinh phục 2 trạm chuyên gia kèm đồng hồ đếm ngược 5 phút &amp; 1 phút.</p>
+      </div>
+      <div class="card-soft">
+        <h3>🏗️ Thực hành &amp; Dự án</h3>
+        <p class="muted">Giải quyết Bài 5, Bài 6 về máng trượt và nhiệm vụ đo chiều cao công trình thực tế.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: KHỞI ĐỘNG - BÍ ẨN BẢN VẼ MÁNG TRƯỢT NƯỚC -->
+  <section class="slide" data-title="2. Khởi động">
+    <span class="tag tag-pink">KHỞI ĐỘNG • TRẮC NGHIỆM TƯƠNG TÁC</span>
+    <h2>Bí ẩn bản vẽ máng trượt nước</h2>
+    <p>Trong 3 mảnh thiết kế tam giác vuông dưới đây, <strong>mảnh nào cần loại bỏ? Vì sao?</strong></p>
+
+    <div class="grid-3" id="mcqOptions">
+      <div class="option-card" data-value="1" onclick="selectMcq(1)">
+        <svg viewBox="0 0 220 140" width="210" height="130">
+          <polygon points="30,115 170,115 30,35" fill="#e8f0fe" stroke="#4f86f7" stroke-width="3"/>
+          <rect x="30" y="101" width="14" height="14" fill="none" stroke="#4f86f7" stroke-width="2"/>
+          <text x="10" y="80" font-size="14" font-weight="700" fill="#222">4m</text>
+          <text x="108" y="65" font-size="14" font-weight="700" fill="#222">8m</text>
+          <text x="128" y="108" font-size="13" font-weight="700" fill="#d81b60">30°</text>
+        </svg>
+        <div style="font-weight:700; margin-top:6px;">Mảnh 1</div>
+        <div class="muted" style="font-size:13px;">Cạnh đối 4m, huyền 8m, góc 30°</div>
+      </div>
+
+      <div class="option-card" data-value="2" onclick="selectMcq(2)">
+        <svg viewBox="0 0 220 140" width="210" height="130">
+          <polygon points="30,115 170,115 30,35" fill="#fff3e0" stroke="#fb8c00" stroke-width="3"/>
+          <rect x="30" y="101" width="14" height="14" fill="none" stroke="#fb8c00" stroke-width="2"/>
+          <text x="10" y="80" font-size="14" font-weight="700" fill="#222">4m</text>
+          <text x="108" y="65" font-size="14" font-weight="700" fill="#222">8m</text>
+          <text x="128" y="108" font-size="13" font-weight="700" fill="#d81b60">60°</text>
+        </svg>
+        <div style="font-weight:700; margin-top:6px;">Mảnh 2</div>
+        <div class="muted" style="font-size:13px;">Cạnh đối 4m, huyền 8m, góc 60°</div>
+      </div>
+
+      <div class="option-card" data-value="3" onclick="selectMcq(3)">
+        <svg viewBox="0 0 220 140" width="210" height="130">
+          <polygon points="30,115 170,115 30,35" fill="#fce4ec" stroke="#d81b60" stroke-width="3"/>
+          <rect x="30" y="101" width="14" height="14" fill="none" stroke="#d81b60" stroke-width="2"/>
+          <text x="92" y="133" font-size="14" font-weight="700" fill="#222">4m</text>
+          <text x="108" y="65" font-size="14" font-weight="700" fill="#222">8m</text>
+          <text x="128" y="108" font-size="13" font-weight="700" fill="#d81b60">30°</text>
+        </svg>
+        <div style="font-weight:700; margin-top:6px;">Mảnh 3</div>
+        <div class="muted" style="font-size:13px;">Cạnh kề 4m, huyền 8m, góc 30°</div>
+      </div>
+    </div>
+
+    <div style="margin-top: 16px;">
+      <label for="mcqReason" style="font-size: 14px; font-weight: 600;">Giải thích nhanh (không bắt buộc):</label><br>
+      <input type="text" id="mcqReason" placeholder="Ví dụ: Vì sin 30° = 0,5 nên cạnh đối phải bằng một nửa cạnh huyền..." style="width:100%; max-width:560px; margin-top:6px;">
+    </div>
+
+    <div style="margin-top: 14px;">
+      <button class="btn btn-primary" onclick="checkMcq()">Kiểm tra đáp án</button>
+    </div>
+    <div id="mcqFeedback" class="feedback"></div>
+  </section>
+
+  <!-- SLIDE 3: HOẠT ĐỘNG TRẠM TOÁN HỌC -->
+  <section class="slide" data-title="3. Trạm toán học">
+    <span class="tag tag-blue">HOẠT ĐỘNG NHÓM • TRUY TÌM SỐ ĐO BỊ THIẾU</span>
+    <h2>Tổ chức lớp học theo mô hình 2 Trạm – 4 Nhóm</h2>
+    <p>Lớp chia thành <strong>4 nhóm</strong>, luân phiên chinh phục <strong>2 trạm thử thách</strong> để tự khám phá phương pháp giải tam giác vuông.</p>
+
+    <div class="grid-2">
+      <div class="card-soft card-blue">
+        <h3>🔵 TRẠM 1 (Khu vực Xanh): Chuyên gia 2 Cạnh</h3>
+        <p class="muted">Nghiên cứu trường hợp biết trước <strong>2 cạnh</strong>.</p>
+        <ul>
+          <li><strong>Nhóm 1:</strong> Xử lý dạng toán biết số đo <strong>hai cạnh góc vuông</strong> (Bài tập 1).</li>
+          <li><strong>Nhóm 2:</strong> Thử sức với bài toán biết <strong>một cạnh góc vuông và một cạnh huyền</strong> (Bài tập 2).</li>
+        </ul>
+      </div>
+
+      <div class="card-soft card-orange">
+        <h3>🟠 TRẠM 2 (Khu vực Cam): Chuyên gia 1 Cạnh, 1 Góc</h3>
+        <p class="muted">Nghiên cứu trường hợp biết trước <strong>1 cạnh, 1 góc nhọn</strong>.</p>
+        <ul>
+          <li><strong>Nhóm 3:</strong> Tìm các yếu tố còn lại khi biết <strong>một cạnh góc vuông và một góc nhọn</strong> (Bài tập 3).</li>
+          <li><strong>Nhóm 4:</strong> Giải quyết bài toán biết <strong>cạnh huyền và một góc nhọn</strong> (Bài tập 4).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card-soft card-pink" style="margin-top: 16px;">
+      <h3>🔔 Hiệu lệnh chuông (1 phút) – Quy tắc di chuyển</h3>
+      <div class="grid-2" style="margin-top: 6px;">
+        <div><strong>ĐỂ LẠI:</strong> Úp phiếu bài tập cũ xuống mặt bàn.</div>
+        <div><strong>MANG THEO:</strong> Chỉ mang theo bút, máy tính và vở ghi!</div>
+      </div>
+    </div>
+
+    <div class="timer-box">
+      <div>
+        <div style="font-weight: 700; font-size: 14px;" id="timerLabel">Đồng hồ đếm ngược: Vòng 1 / Vòng 2 (5 phút)</div>
+        <div class="timer-display" id="timerDisplay">05:00</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="setTimer(300, 'Vòng 1 / Vòng 2 (5 phút)')">Đặt 05:00</button>
+        <button class="btn btn-outline" onclick="setTimer(60, 'Hiệu lệnh chuyển trạm (1 phút)')">Đặt 01:00</button>
+        <button class="btn btn-pink" id="timerToggle" onclick="toggleTimer()">Bắt đầu</button>
+        <button class="btn btn-outline" onclick="resetTimer()">Làm lại</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: KIẾN THỨC TRỌNG TÂM -->
+  <section class="slide" data-title="4. Lý thuyết">
+    <span class="tag tag-blue">KIẾN THỨC TRỌNG TÂM</span>
+    <h2>Giải tam giác vuông</h2>
+    <div class="card-soft card-blue">
+      <p style="font-size: 16px; margin: 0;">
+        Trong một tam giác vuông, nếu cho biết trước <strong>hai cạnh</strong> (hoặc <strong>một góc nhọn và một cạnh</strong>) thì ta sẽ tìm được tất cả các cạnh và các góc còn lại của tam giác vuông đó. Bài toán này gọi là bài toán <strong>Giải tam giác vuông</strong>.
+      </p>
+    </div>
+
+    <div class="grid-2">
+      <div class="card-soft">
+        <span class="tag tag-blue">01 • Dạng 1</span>
+        <h3>Biết 2 cạnh của tam giác vuông</h3>
+        <ul>
+          <li>Dùng định lí <strong>Pythagore</strong> tìm cạnh thứ 3.</li>
+          <li>Dùng <strong>tỉ số lượng giác</strong> tìm 1 góc nhọn.</li>
+          <li>Lấy <strong>90° − góc đã biết</strong> để tìm góc còn lại.</li>
+        </ul>
+      </div>
+
+      <div class="card-soft">
+        <span class="tag tag-orange">02 • Dạng 2</span>
+        <h3>Biết 1 cạnh và 1 góc nhọn</h3>
+        <ul>
+          <li>Lấy <strong>90° − góc đã biết</strong> để tìm góc còn lại.</li>
+          <li>Dùng <strong>tỉ số lượng giác</strong> tìm 2 cạnh còn lại.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: LUYỆN TẬP - BÀI 5 -->
+  <section class="slide" data-title="5. Bài 5 (Máng trượt 1)">
+    <span class="tag tag-green">LUYỆN TẬP THỰC TIỄN • BÀI 5</span>
+    <h2>Kiểm định an toàn máng trượt khu cảm giác mạnh</h2>
+    <div class="grid-2">
+      <div>
+        <p>Xưởng thi công bàn giao một tháp trượt có chiều cao <strong>4 m</strong> và một ống trượt nước bằng nhựa dài <strong>5 m</strong>.</p>
+        <p><strong>a)</strong> Tính khoảng cách từ mặt đất (ngay dưới chân tháp) đến mép hồ bơi để tiến hành trải thảm cao su chống trượt.</p>
+        <p><strong>b)</strong> Tính góc nghiêng α của máng trượt tạo với mặt đất. Theo quy chuẩn an toàn, góc trượt của khu cảm giác mạnh <strong>không được vượt quá 60°</strong>. Thiết kế này có đạt chuẩn để cấp phép thi công hay không?</p>
+      </div>
+      <div class="card-soft" style="text-align:center;">
+        <svg viewBox="0 0 280 180" width="260" height="165">
+          <line x1="20" y1="150" x2="260" y2="150" stroke="#9aa3b8" stroke-width="3"/>
+          <polygon points="50,150 220,150 50,40" fill="#e8f0fe" stroke="#4f86f7" stroke-width="4"/>
+          <rect x="50" y="136" width="14" height="14" fill="none" stroke="#4f86f7" stroke-width="2"/>
+          <text x="15" y="100" font-size="14" font-weight="700" fill="#222">4 m</text>
+          <text x="145" y="88" font-size="14" font-weight="700" fill="#4f86f7">5 m</text>
+          <text x="120" y="170" font-size="13" font-weight="700" fill="#d81b60">? m</text>
+          <text x="180" y="142" font-size="13" font-weight="700" fill="#fb8c00">α = ?</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card-soft" style="margin-top: 16px;">
+      <h3>Nhập câu trả lời của em</h3>
+      <div class="input-row">
+        <label for="b5_dist">a) Khoảng cách từ chân tháp đến mép hồ bơi (m):</label>
+        <input type="number" step="0.01" id="b5_dist" placeholder="VD: 3">
+      </div>
+      <div class="input-row">
+        <label for="b5_angle">b) Góc nghiêng α (độ, làm tròn đến hàng đơn vị hoặc 2 chữ số):</label>
+        <input type="number" step="0.01" id="b5_angle" placeholder="VD: 53.13">
+      </div>
+      <div class="input-row">
+        <label for="b5_ok">Kết luận cấp phép thi công:</label>
+        <select id="b5_ok">
+          <option value="">-- Chọn kết luận --</option>
+          <option value="yes">Đạt chuẩn (vì α ≤ 60°)</option>
+          <option value="no">Không đạt chuẩn (vì α > 60°)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="checkBai5()">Kiểm tra Bài 5</button>
+      <div id="b5Feedback" class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: LUYỆN TẬP - BÀI 6 -->
+  <section class="slide" data-title="6. Bài 6 (Máng trượt 2)">
+    <span class="tag tag-green">LUYỆN TẬP THỰC TIỄN • BÀI 6 (SHORT ANSWER)</span>
+    <h2>Thiết kế máng trượt trẻ em tại phường An Biên</h2>
+    <div class="grid-2">
+      <div>
+        <p>Ban quản lý phường An Biên yêu cầu khu máng trượt trẻ em phải có góc nghiêng chuẩn an toàn là <strong>30°</strong>. Do diện tích đất hạn hẹp, khoảng cách tối đa từ chân tháp đến mép hồ bơi chỉ được phép dài <strong>1,5 m</strong>.</p>
+        <p><strong>a)</strong> Tính chiều cao của tháp trượt (để đổ cột bê tông).</p>
+        <p><strong>b)</strong> Tính chiều dài ống trượt composite cần đặt mua.</p>
+      </div>
+      <div class="card-soft" style="text-align:center;">
+        <svg viewBox="0 0 280 180" width="260" height="165">
+          <line x1="20" y1="150" x2="260" y2="150" stroke="#9aa3b8" stroke-width="3"/>
+          <polygon points="220,150 60,150 220,60" fill="#e8f5e9" stroke="#2e7d32" stroke-width="4"/>
+          <rect x="206" y="136" width="14" height="14" fill="none" stroke="#2e7d32" stroke-width="2"/>
+          <text x="120" y="170" font-size="14" font-weight="700" fill="#222">1,5 m</text>
+          <text x="95" y="142" font-size="13" font-weight="700" fill="#fb8c00">30°</text>
+          <text x="228" y="110" font-size="13" font-weight="700" fill="#d81b60">AB = ?</text>
+          <text x="112" y="96" font-size="13" font-weight="700" fill="#2e7d32">BC = ?</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card-soft" style="margin-top: 16px;">
+      <h3>Nhập câu trả lời (làm tròn đến 2 chữ số thập phân)</h3>
+      <div class="input-row">
+        <label for="b6_h">a) Chiều cao tháp AB (m):</label>
+        <input type="number" step="0.01" id="b6_h" placeholder="VD: 0.87">
+      </div>
+      <div class="input-row">
+        <label for="b6_l">b) Chiều dài ống trượt BC (m):</label>
+        <input type="number" step="0.01" id="b6_l" placeholder="VD: 1.73">
+      </div>
+      <button class="btn btn-primary" onclick="checkBai6()">Kiểm tra Bài 6</button>
+      <div id="b6Feedback" class="feedback"></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: NHIỆM VỤ & TIÊU CHÍ NGHIỆM THU -->
+  <section class="slide" data-title="7. Nhiệm vụ & Rubric">
+    <span class="tag tag-orange">THE MISSION • DỰ ÁN THỰC TẾ</span>
+    <h2>Đo chiều cao cột hoặc công trình nổi bật tại phường An Biên</h2>
+
+    <div class="grid-3">
+      <div class="card-soft card-blue">
+        <h3>Bước 1: Đo đạc thực tế</h3>
+        <p>Sử dụng <strong>giác kế tự chế</strong> và <strong>thước dây</strong> đo góc nâng và khoảng cách ngoài sân trường.</p>
+      </div>
+      <div class="card-soft card-orange">
+        <h3>Bước 2: Mô phỏng số</h3>
+        <p>Vẽ mô phỏng mặt cắt công trình trên điện thoại bằng <strong>GeoGebra</strong> đúng tỉ lệ góc/cạnh.</p>
+      </div>
+      <div class="card-soft card-pink">
+        <h3>Bước 3: Trợ lý AI Mizou</h3>
+        <p>Tương tác với <strong>Mizou AI</strong> để kiểm tra kết quả tính toán hoặc xin gợi ý trình bày báo cáo.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 20px;">Tiêu chí nghiệm thu (Rubric)</h3>
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 18%;">Tiêu chí &amp; Trọng số</th>
+          <th style="width: 28%;">Tốt (85% – 100%)</th>
+          <th style="width: 27%;">Đạt (50% – 84%)</th>
+          <th style="width: 27%;">Cần cố gắng (&lt; 50%)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Toán học &amp; Thực hành đo đạc</strong><br><span class="muted">4,0 điểm</span></td>
+          <td>Số liệu đo logic, hợp lý; vận dụng tỉ số lượng giác chính xác; tính toán chuẩn và làm tròn đúng quy định.</td>
+          <td>Số liệu chưa sát thực tế; chọn đúng công thức nhưng tính toán sai sót nhỏ hoặc sai số làm tròn.</td>
+          <td>Sai bản chất công thức tỉ số lượng giác; tính sai hoàn toàn; không có số liệu đo thực tế.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Năng lực số (GeoGebra &amp; AI)</strong><br><span class="muted">3,0 điểm</span></td>
+          <td>Bản vẽ GeoGebra đúng tỉ lệ; có ảnh chụp minh chứng tương tác hiệu quả với Trợ lý AI, biết đặt câu hỏi gợi ý.</td>
+          <td>Có bản vẽ GeoGebra nhưng sơ sài, chưa đúng tỉ lệ; có dùng AI nhưng hỏi chung chung hoặc nhờ giải hộ toàn bộ.</td>
+          <td>Không sử dụng GeoGebra; không có minh chứng tương tác tìm sự hỗ trợ từ AI.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Trình bày &amp; Báo cáo minh chứng</strong><br><span class="muted">2,0 điểm</span></td>
+          <td>Báo cáo sạch đẹp, bố cục Mở – Thân – Kết rõ ràng; ảnh chụp đo đạc ngoài sân trường sắc nét, chân thực.</td>
+          <td>Báo cáo nộp đủ nhưng lộn xộn, tẩy xóa; thiếu một vài hình ảnh minh chứng.</td>
+          <td>Không nộp báo cáo hoặc nộp quá hạn; không có hình ảnh minh chứng thực tế.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Hợp tác &amp; Làm việc nhóm</strong><br><span class="muted">1,0 điểm</span></td>
+          <td>Phân công rõ ràng (người đo, người ghi, người dùng app); các thành viên đều nắm cách tính toán.</td>
+          <td>Phân công chưa đồng đều, 1–2 bạn làm phần lớn công việc.</td>
+          <td>Nhóm rời rạc, đùn đẩy trách nhiệm; nộp bài đối phó cá nhân.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- SLIDE 8: HƯỚNG DẪN VỀ NHÀ -->
+  <section class="slide" data-title="8. Về nhà">
+    <span class="tag tag-pink">TỔNG KẾT &amp; HƯỚNG DẪN VỀ NHÀ</span>
+    <h2>Hoàn thành nhiệm vụ sau bài học</h2>
+    <div class="grid-3">
+      <div class="card-soft">
+        <h3>📘 Ôn tập lý thuyết</h3>
+        <p>Ôn lại 2 dạng bài toán “Giải tam giác vuông”. Hoàn thiện phần trình bày Bài tập 5 và 6 vào vở.</p>
+      </div>
+      <div class="card-soft">
+        <h3>📐 Thực hiện dự án</h3>
+        <p>Đo chiều cao cột hoặc công trình nổi bật tại phường An Biên theo nhóm đã phân công.</p>
+      </div>
+      <div class="card-soft">
+        <h3>🤖 Trợ lý AI &amp; Báo cáo</h3>
+        <p>Tương tác với Mizou AI để lấy ý tưởng trình bày. Nộp báo cáo nhóm kèm ảnh minh chứng vào tiết học tới.</p>
+      </div>
+    </div>
+
+    <div class="hero-box" style="margin-top: 22px;">
+      <h2 style="margin:0;">Trân trọng cảm ơn quý thầy cô và các em!</h2>
+      <p class="muted" style="margin-top: 8px;">Chúc các em hoàn thành xuất sắc dự án mô hình hóa toán học!</p>
+      <div style="margin-top: 14px;">
+        <button class="btn btn-outline" onclick="goToSlide(0)">↺ Quay về đầu bài giảng</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="slide-controls">
+    <button class="btn btn-outline" id="prevBtn" onclick="changeSlide(-1)">← Trang trước</button>
+    <span class="muted" style="font-size: 13px;" id="slideTitleHint">Mở đầu</span>
+    <button class="btn btn-primary" id="nextBtn" onclick="changeSlide(1)">Trang tiếp →</button>
+  </div>
+</main>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const nav = document.getElementById('slideNav');
+  const progressFill = document.getElementById('progressFill');
+  const slideCounter = document.getElementById('slideCounter');
+  const slideTitleHint = document.getElementById('slideTitleHint');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const scoreDisplay = document.getElementById('scoreDisplay');
+
+  let current = 0;
+  let score = { mcq: false, b5: false, b6: false };
+
+  // Build pills
+  slides.forEach((s, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'slide-pill' + (i === 0 ? ' active' : '');
+    btn.textContent = s.dataset.title;
+    btn.onclick = () => goToSlide(i);
+    nav.appendChild(btn);
+  });
+
+  function updateUI() {
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    Array.from(nav.children).forEach((p, i) => p.classList.toggle('active', i === current));
+    progressFill.style.width = (((current + 1) / slides.length) * 100) + '%';
+    slideCounter.textContent = `${current + 1} / ${slides.length}`;
+    slideTitleHint.textContent = slides[current].dataset.title;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goToSlide(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    updateUI();
+  }
+
+  function changeSlide(delta) {
+    goToSlide(current + delta);
+  }
+
+  function updateScore() {
+    const total = (score.mcq ? 1 : 0) + (score.b5 ? 1 : 0) + (score.b6 ? 1 : 0);
+    scoreDisplay.textContent = `Điểm tương tác: ${total}/3`;
+  }
+
+  // MCQ Logic (Slide 2)
+  let selectedMcq = null;
+  function selectMcq(val) {
+    selectedMcq = val;
+    document.querySelectorAll('.option-card').forEach(c => {
+      c.classList.remove('selected', 'correct', 'wrong');
+      if (Number(c.dataset.value) === val) c.classList.add('selected');
+    });
+  }
+
+  function checkMcq() {
+    const fb = document.getElementById('mcqFeedback');
+    if (!selectedMcq) {
+      fb.className = 'feedback show err';
+      fb.textContent = 'Em hãy chọn một mảnh (Mảnh 1, Mảnh 2 hoặc Mảnh 3) trước khi kiểm tra nhé!';
+      return;
+    }
+    const card = document.querySelector(`.option-card[data-value="${selectedMcq}"]`);
+    if (selectedMcq === 2) {
+      card.classList.remove('selected');
+      card.classList.add('correct');
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<strong>Chính xác! Cần loại bỏ Mảnh 2.</strong><br>Vì trong tam giác vuông có cạnh đối = 4m, cạnh huyền = 8m thì sin α = 4/8 = 0,5 ⇒ α = 30° (không phải 60° như Mảnh 2). Mảnh 1 đúng vì sin 30° = 4/8; Mảnh 3 có cạnh kề 4m, huyền 8m ⇒ cos α = 4/8 = 0,5 (α = 60°).';
+      score.mcq = true;
+    } else {
+      card.classList.remove('selected');
+      card.classList.add('wrong');
+      fb.className = 'feedback show err';
+      fb.innerHTML = 'Chưa chính xác. Hãy kiểm tra lại tỉ số lượng giác <strong>sin α = cạnh đối / cạnh huyền</strong> của từng mảnh nhé! (Gợi ý: sin 30° = 0,5).';
+    }
+    updateScore();
+  }
+
+  // Bai 5 Logic
+  function checkBai5() {
+    const dist = parseFloat(document.getElementById('b5_dist').value);
+    const angle = parseFloat(document.getElementById('b5_angle').value);
+    const ok = document.getElementById('b5_ok').value;
+    const fb = document.getElementById('b5Feedback');
+
+    if (isNaN(dist) || isNaN(angle) || !ok) {
+      fb.className = 'feedback show err';
+      fb.textContent = 'Em hãy nhập đầy đủ khoảng cách, góc nghiêng và chọn kết luận nhé!';
+      return;
+    }
+
+    const distOk = Math.abs(dist - 3) <= 0.05;
+    const angleOk = Math.abs(angle - 53.13) <= 0.5;
+    const concOk = ok === 'yes';
+
+    if (distOk && angleOk && concOk) {
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<strong>Tuyệt vời! Chính xác hoàn toàn.</strong><br>a) Theo Pythagore: khoảng cách = √(5² − 4²) = <strong>3 m</strong>.<br>b) sin α = 4/5 = 0,8 ⇒ α ≈ <strong>53°</strong> (hoặc 53,13°). Vì 53° ≤ 60° nên thiết kế <strong>đạt chuẩn</strong> cấp phép thi công!';
+      score.b5 = true;
+    } else {
+      fb.className = 'feedback show err';
+      fb.innerHTML = `Chưa đúng hoàn toàn. Hãy kiểm tra lại:<br>• Câu a: ${distOk ? '✅ Đúng' : '❌ Áp dụng Pythagore: √(5² − 4²)'}<br>• Câu b: ${angleOk ? '✅ Đúng' : '❌ Tính sin α = 4/5 rồi bấm shift sin'}<br>• Kết luận: ${concOk ? '✅ Đúng' : '❌ So sánh góc α với 60°'}`;
+    }
+    updateScore();
+  }
+
+  // Bai 6 Logic
+  function checkBai6() {
+    const h = parseFloat(document.getElementById('b6_h').value);
+    const l = parseFloat(document.getElementById('b6_l').value);
+    const fb = document.getElementById('b6Feedback');
+
+    if (isNaN(h) || isNaN(l)) {
+      fb.className = 'feedback show err';
+      fb.textContent = 'Em hãy nhập đầy đủ chiều cao tháp AB và chiều dài ống trượt BC nhé!';
+      return;
+    }
+
+    const hOk = Math.abs(h - 0.87) <= 0.03;
+    const lOk = Math.abs(l - 1.73) <= 0.03;
+
+    if (hOk && lOk) {
+      fb.className = 'feedback show ok';
+      fb.innerHTML = '<strong>Xuất sắc! Đúng như bài làm chuẩn.</strong><br>a) AB = AC · tan 30° = 1,5 · tan 30° ≈ <strong>0,87 m</strong>.<br>b) BC = AC / cos 30° = 1,5 / cos 30° ≈ <strong>1,73 m</strong>.';
+      score.b6 = true;
+    } else {
+      fb.className = 'feedback show err';
+      fb.innerHTML = `Kiểm tra lại kết quả:<br>• Chiều cao AB: ${hOk ? '✅ Đúng' : '❌ Dùng AB = 1,5 · tan 30°'}<br>• Chiều dài BC: ${lOk ? '✅ Đúng' : '❌ Dùng BC = 1,5 / cos 30°'}`;
+    }
+    updateScore();
+  }
+
+  // Timer Logic (Slide 3)
+  let timerDefault = 300;
+  let timerRemaining = 300;
+  let timerInterval = null;
+
+  function renderTimer() {
+    const m = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+    const s = String(timerRemaining % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  }
+
+  function setTimer(sec, label) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerDefault = sec;
+    timerRemaining = sec;
+    document.getElementById('timerLabel').textContent = `Đồng hồ đếm ngược: ${label}`;
+    document.getElementById('timerToggle').textContent = 'Bắt đầu';
+    renderTimer();
+  }
+
+  function toggleTimer() {
+    const btn = document.getElementById('timerToggle');
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      btn.textContent = 'Tiếp tục';
+    } else {
+      btn.textContent = 'Tạm dừng';
+      timerInterval = setInterval(() => {
+        if (timerRemaining > 0) {
+          timerRemaining--;
+          renderTimer();
+        } else {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          btn.textContent = 'Hết giờ!';
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerRemaining = timerDefault;
+    document.getElementById('timerToggle').textContent = 'Bắt đầu';
+    renderTimer();
+  }
+
+  updateUI();
+</script>
+</body>
+</html>
